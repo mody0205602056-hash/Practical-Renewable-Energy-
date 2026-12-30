@@ -1,292 +1,912 @@
-```html
 <!DOCTYPE html>
-<html lang="en" dir="ltr" class="dark">
+<html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHE241 Lab Revision — Renewable Energy & Sustainability (AIU)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Cairo', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'Cairo', 'monospace'],
-                    }
-                }
-            }
-        };
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', 'Cairo', sans-serif;
-            overflow-x: hidden;
-        }
-        .ar-hint {
-            font-family: 'Cairo', sans-serif;
-            direction: rtl;
-            unicode-bidi: isolate;
-        }
-        /* Stacked CSS/HTML fractions (never using '/') */
-        .frac {
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            vertical-align: middle;
-            margin: 0 0.25rem;
-            line-height: 1.1;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.88em;
-        }
-        .frac-num {
-            padding: 0 0.35rem 0.14rem 0.35rem;
-            border-bottom: 1.5px solid currentColor;
-            text-align: center;
-            white-space: nowrap;
-        }
-        .frac-den {
-            padding: 0.14rem 0.35rem 0 0.35rem;
-            text-align: center;
-            white-space: nowrap;
-        }
-        .math-line {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.28rem;
-            font-family: 'JetBrains Mono', monospace;
-            direction: ltr;
-        }
-        .glass-header {
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-        .fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHE241 Lab Revision — AIU</title>
+  <style>
+    :root {
+      --bg: #0b1014;
+      --panel: #121a21;
+      --panel-2: #18232d;
+      --text: #eef4f8;
+      --muted: #9eb0be;
+      --accent: #16a34a;
+      --accent-soft: rgba(22, 163, 74, 0.16);
+      --border: rgba(255, 255, 255, 0.1);
+      --danger: #ef4444;
+    }
 
-        /* Calm hanging owner tag under the green square */
-        @keyframes ownerTagDrop {
-            0% { opacity: 0; transform: translate3d(0, -12px, 0); }
-            100% { opacity: 1; transform: translate3d(0, 0, 0); }
-        }
-        .owner-drop-tag {
-            animation: ownerTagDrop 0.6s cubic-bezier(0.25, 1, 0.5, 1) 0.1s both;
-            will-change: transform, opacity;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .owner-drop-tag { animation: none; opacity: 1; transform: none; }
-        }
-    </style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Top-left green square + calm hanging owner tag */
+    .owner-anchor {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .green-square {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+    }
+
+    .owner-tag {
+      margin-top: -2px;
+      padding: 4px 10px;
+      border-radius: 0 0 8px 8px;
+      background: #14261c;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #dcfce7;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      animation: calmHang 0.75s ease-out both;
+      transform-origin: top center;
+    }
+
+    @keyframes calmHang {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .owner-tag { animation: none; }
+    }
+
+    /* Top greeting toast */
+    .greeting-toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 80;
+      background: #102519;
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      color: #ecfdf5;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .greeting-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Minimal external ID Gate */
+    #idGate {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #13222b 0%, var(--bg) 70%);
+    }
+
+    #idGate.hidden { display: none; }
+
+    .gate-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .gate-card input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .gate-card input:focus { border-color: var(--accent); }
+
+    .gate-card button {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .gate-error {
+      margin-top: 10px;
+      min-height: 20px;
+      color: #fca5a5;
+      font-size: 13px;
+    }
+
+    /* App shell */
+    #app {
+      display: none;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 76px 18px 48px;
+    }
+
+    #app.active { display: block; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .ar-note { color: var(--muted); font-size: 13px; direction: rtl; text-align: right; }
+
+    /* Stacked fractions (never "/") */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      line-height: 1.1;
+      font-size: 0.9em;
+    }
+    .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 6px 2px; }
+    .frac .den { padding: 2px 6px 0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+    }
+
+    .calc-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .calc-row label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+    .calc-row input, .calc-row select {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    .result-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .viva-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .viva-ans { display: none; margin-top: 8px; color: #bbf7d0; font-size: 14px; }
+    .viva-item.open .viva-ans { display: block; }
+
+    .mcq-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .mcq-opt {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .mcq-opt.correct { border-color: #22c55e; background: rgba(34, 197, 94, 0.14); }
+    .mcq-opt.wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.14); }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+<body>
+  <div class="owner-anchor" aria-hidden="true">
+    <div class="green-square"></div>
+    <div class="owner-tag">Ahmed El Sayed</div>
+  </div>
 
-    <!-- Minimal External ID Gate Overlay -->
-    <div id="id-gate" class="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
-            <form id="id-gate-form" class="space-y-3">
-                <input id="gate-id-input" type="text" inputmode="numeric" required placeholder="Enter ID" aria-label="Enter ID"
-                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-3 font-mono text-sm outline-none focus:ring-2 focus:ring-emerald-500">
-                <div id="gate-error" class="hidden text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition-colors">
-                    Enter
-                </button>
-            </form>
-        </div>
-    </div>
+  <div id="greetingToast" class="greeting-toast" role="status" aria-live="polite"></div>
 
-    <!-- Top Greeting Banner / Toast -->
-    <div id="top-greeting-toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[110] px-5 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-xl border border-emerald-400/40 flex items-center gap-2 transition-all duration-300 opacity-0 -translate-y-2 pointer-events-none">
-        <span id="top-greeting-text">Hello, Student 👋</span>
-    </div>
+  <!-- Minimal External ID Gate -->
+  <section id="idGate" aria-label="Student ID Gate">
+    <form class="gate-card" id="gateForm" autocomplete="off">
+      <input id="studentIdInput" type="text" inputmode="numeric" placeholder="Enter ID" required />
+      <button type="submit">Enter</button>
+      <div id="gateError" class="gate-error"></div>
+    </form>
+  </section>
 
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-50 border-b border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 glass-header">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <div class="relative flex items-center gap-3 min-w-0">
-                <!-- Small green square anchor -->
-                <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
-                    <i data-lucide="zap" class="w-5 h-5"></i>
-                </div>
-                <!-- Calm hanging ribbon smoothly attached underneath -->
-                <div class="owner-drop-tag absolute top-full left-0 mt-0.5 z-50 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-b-xl border-x border-b border-emerald-500/30 bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 shadow-sm backdrop-blur-md whitespace-nowrap">
-                    <span class="text-[9px] uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">Owner</span>
-                    <span class="text-[11px] font-semibold">Ahmed El Sayed</span>
-                </div>
-                <div class="truncate">
-                    <h1 class="font-bold text-sm sm:text-base leading-tight bg-gradient-to-r from-emerald-500 to-cyan-400 bg-clip-text text-transparent truncate">
-                        CHE241 Lab Revision
-                    </h1>
-                    <p id="greeting-banner" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold truncate">
-                        Hello, Guest
-                    </p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="switch-id-btn" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors flex items-center gap-1.5">
-                    <i data-lucide="lock" class="w-3.5 h-3.5 text-cyan-500"></i>
-                    <span class="hidden sm:inline">Switch ID</span>
-                </button>
-                <button type="button" id="bilingual-toggle" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors flex items-center gap-1.5">
-                    <i data-lucide="languages" class="w-4 h-4 text-emerald-500"></i>
-                    <span id="bilingual-label">AR Hints: ON</span>
-                </button>
-                <button type="button" id="theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle theme">
-                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
-                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-600"></i>
-                </button>
-            </div>
-        </div>
+  <!-- Main Revision App -->
+  <main id="app">
+    <header>
+      <div>
+        <strong>CHE241 — Renewable Energy &amp; Sustainability</strong>
+        <div class="ar-note">مراجعة العملي — القوانين والتعويض والشفوي والاختبار</div>
+      </div>
+      <div class="user-pill">
+        <span id="headerGreeting">Hello</span>
+        <button type="button" class="btn-ghost" id="switchIdBtn">Switch ID</button>
+      </div>
     </header>
 
-    <!-- Hero Banner -->
-    <section class="border-b border-slate-200 dark:border-slate-800/60 bg-gradient-to-b from-emerald-500/5 via-transparent to-transparent">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 text-center">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-3">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                Practical, Viva &amp; 6-MCQ Exam Prep <span class="ar-hint">(عملي + شفوي + 6 اختيارات)</span>
-            </div>
-            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
-                CHE241 Lab <span class="text-emerald-500">Formulas, Substitution &amp; Viva</span>
-            </h2>
-            <p class="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-xs sm:text-sm">
-                Renewable Energy &amp; Sustainability Lab — stacked fractions everywhere, constants vs. variables separated, live calculators, oral viva cards, and a 6-question exam.
-            </p>
-        </div>
-    </section>
-
-    <!-- Tab Navigation -->
-    <nav class="max-w-6xl mx-auto px-4 sm:px-6 w-full mt-5" aria-label="Revision sections">
-        <div class="flex overflow-x-auto gap-2 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 no-scrollbar" role="tablist">
-            <button type="button" data-tab="formulas" class="tab-btn flex-1 min-w-[165px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-emerald-500 text-white shadow-md shadow-emerald-500/20">
-                <i data-lucide="sigma" class="w-4 h-4"></i>
-                <span>Formulas &amp; Substitution</span>
-            </button>
-            <button type="button" data-tab="calculator" class="tab-btn flex-1 min-w-[155px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60">
-                <i data-lucide="calculator" class="w-4 h-4"></i>
-                <span>Live Calculators</span>
-            </button>
-            <button type="button" data-tab="summary" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60">
-                <i data-lucide="book-open" class="w-4 h-4"></i>
-                <span>Summary</span>
-            </button>
-            <button type="button" data-tab="oral" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60">
-                <i data-lucide="mic" class="w-4 h-4"></i>
-                <span>Oral Viva Cards</span>
-            </button>
-            <button type="button" data-tab="quiz" class="tab-btn flex-1 min-w-[150px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60">
-                <i data-lucide="trophy" class="w-4 h-4"></i>
-                <span>Mock Exam (6Q)</span>
-            </button>
-        </div>
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="formulas">Formulas &amp; Constants</button>
+      <button type="button" class="tab-btn" data-tab="calculator">Calculator</button>
+      <button type="button" class="tab-btn" data-tab="summary">Lab Summary</button>
+      <button type="button" class="tab-btn" data-tab="viva">Oral Viva</button>
+      <button type="button" class="tab-btn" data-tab="quiz">6-MCQ Exam</button>
     </nav>
 
-    <!-- Main Content -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 w-full py-6 flex-grow space-y-6">
+    <!-- Formulas Tab -->
+    <section id="tab-formulas" class="tab-panel active">
+      <div class="grid">
+        <div class="card">
+          <h3>1. Solar Energy (PV)</h3>
+          <p>
+            P<sub>m</sub> = V<sub>m</sub> × I<sub>m</sub> &nbsp;|&nbsp;
+            FF =
+            <span class="frac"><span class="num">I<sub>m</sub> × V<sub>m</sub></span><span class="den">V<sub>oc</sub> × I<sub>sc</sub></span></span>
+          </p>
+          <p>
+            η% =
+            <span class="frac"><span class="num">P<sub>m</sub> ÷ A</span><span class="den">Incident Power</span></span>
+            × 100
+          </p>
+          <table>
+            <tr><th>Symbol</th><th>Role / Constant</th></tr>
+            <tr><td>Incident Power</td><td>825.55 W/m² (Sun) / 44.08 W/m² (H₂ lamp)</td></tr>
+            <tr><td>A</td><td>(W × L) ÷ 10000 (cm² → m²)</td></tr>
+          </table>
+          <div class="ar-note">الطاقة الشمسية: الثابت العملي للشمس 825.55 ولمبة الهيدروجين 44.08</div>
+        </div>
 
-        <!-- 1. FORMULAS & SUBSTITUTION -->
-        <section id="panel-formulas" class="tab-panel fade-in space-y-6">
-            <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-                <div class="flex items-center gap-2.5">
-                    <i data-lucide="sparkles" class="w-5 h-5 text-emerald-500 shrink-0"></i>
-                    <div>
-                        <strong>Exam Substitution Rule:</strong> Plug in <strong>Variables</strong> given by your instructor, keep <strong>Constants</strong> fixed unless overridden.
-                        <span class="ar-hint text-emerald-700 dark:text-emerald-300 ms-1">(فرّق بين الثابت والمتغير قبل التعويض)</span>
-                    </div>
-                </div>
-                <button type="button" data-jump-tab="calculator" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-colors">
-                    Open Calculators →
-                </button>
-            </div>
+        <div class="card">
+          <h3>2. Acid Number (AN — Biodiesel)</h3>
+          <p>
+            AN =
+            <span class="frac">
+              <span class="num">V<sub>e.p</sub> × C<sub>KOH</sub> × M.wt<sub>KOH</sub></span>
+              <span class="den">mass of oil</span>
+            </span>
+          </p>
+          <table>
+            <tr><th>Symbol</th><th>Default Value</th></tr>
+            <tr><td>C<sub>KOH</sub></td><td>0.016 M</td></tr>
+            <tr><td>M.wt<sub>KOH</sub></td><td>56 g/mol</td></tr>
+            <tr><td>mass of oil</td><td>0.6 g</td></tr>
+          </table>
+          <div class="ar-note">الرقم الحمضي: الأفضل 0.5 mg/g، ولو زاد عن 5 يلزم معالجة مبدئية</div>
+        </div>
 
-            <!-- Solar -->
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-                <div class="p-5 border-b border-slate-100 dark:border-slate-800 bg-amber-500/5 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center"><i data-lucide="sun" class="w-5 h-5"></i></div>
-                        <div>
-                            <h3 class="font-bold text-base sm:text-lg">1. Solar Energy (PV Cell) <span class="ar-hint text-xs text-amber-500">(الطاقة الشمسية)</span></h3>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Max Power (P<sub>m</sub>), Area (A), Fill Factor (FF), and Efficiency (%)</p>
-                        </div>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-mono font-bold">Sun: 825.55 | Lamp: 44.08 W·m⁻²</span>
-                </div>
-                <div class="p-5 space-y-4 text-xs sm:text-sm">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 space-y-2.5">
-                            <div class="text-amber-400 font-bold text-xs uppercase">Power &amp; Area</div>
-                            <div class="math-line"><span>P<sub>m</sub> = V<sub>m</sub> × I<sub>m</sub></span><span class="text-slate-400">(Sun)</span></div>
-                            <div class="math-line">
-                                <span>P<sub>m</sub> =</span>
-                                <span class="frac"><span class="frac-num">V<sub>m</sub></span><span class="frac-den">1000</span></span>
-                                <span>×</span>
-                                <span class="frac"><span class="frac-num">I<sub>m</sub></span><span class="frac-den">1000</span></span>
-                                <span class="text-slate-400">(H₂ Lamp)</span>
-                            </div>
-                            <div class="math-line"><span>A =</span><span class="frac"><span class="frac-num">W × L</span><span class="frac-den">10000</span></span><span class="text-slate-400">(m²)</span></div>
-                        </div>
-                        <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 space-y-2.5">
-                            <div class="text-cyan-400 font-bold text-xs uppercase">Fill Factor &amp; Efficiency</div>
-                            <div class="math-line"><span>FF =</span><span class="frac"><span class="frac-num">I<sub>m</sub> × V<sub>m</sub></span><span class="frac-den">V<sub>oc</sub> × I<sub>sc</sub></span></span></div>
-                            <div class="math-line">
-                                <span>Eff (%) =</span>
-                                <span class="frac"><span class="frac-num"><span class="frac"><span class="frac-num">P<sub>m</sub></span><span class="frac-den">A</span></span></span><span class="frac-den">P<sub>incident</sub></span></span>
-                                <span>× 100</span>
-                            </div>
-                        </div>
-                    </div>
+        <div class="card">
+          <h3>3. Solutions &amp; Hydrogen</h3>
+          <p>
+            M =
+            <span class="frac"><span class="num">wt</span><span class="den">M.wt</span></span>
+            ×
+            <span class="frac"><span class="num">1000</span><span class="den">V<sub>mL</sub></span></span>
+          </p>
+          <p>(M × V)<sub>conc</sub> = (M × V)<sub>dil</sub></p>
+          <table>
+            <tr><th>Symbol</th><th>Value</th></tr>
+            <tr><td>M.wt (K₂SO₄)</td><td>174 g/mol</td></tr>
+            <tr><td>H₂ : O₂ volume</td><td>2 : 1 (Hoffmann apparatus)</td></tr>
+          </table>
+          <div class="ar-note">تحضير وتخفيف المحاليل لجهاز هوفمان</div>
+        </div>
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead>
-                                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                                    <th class="py-2 pr-3">Symbol</th>
-                                    <th class="py-2 px-3">Role</th>
-                                    <th class="py-2 px-3">Value / Constant</th>
-                                    <th class="py-2 pl-3">Sample Substitution</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
-                                <tr><td class="py-2 pr-3 font-mono font-bold">P<sub>incident</sub></td><td class="py-2 px-3">Constant</td><td class="py-2 px-3 font-mono">825.55 (Sun) / 44.08 (Lamp)</td><td class="py-2 pl-3 font-mono">Eff = <span class="frac"><span class="frac-num">4.59 ÷ 0.01</span><span class="frac-den">825.55</span></span> × 100</td></tr>
-                                <tr><td class="py-2 pr-3 font-mono font-bold">V<sub>m</sub>, I<sub>m</sub></td><td class="py-2 px-3">Variable</td><td class="py-2 px-3">From I-V curve</td><td class="py-2 pl-3 font-mono">8.5 V × 0.54 A = 4.59 W</td></tr>
-                                <tr><td class="py-2 pr-3 font-mono font-bold">W, L</td><td class="py-2 px-3">Variable</td><td class="py-2 px-3">Cell dimensions (cm)</td><td class="py-2 pl-3 font-mono">A = <span class="frac"><span class="frac-num">10 × 10</span><span class="frac-den">10000</span></span> = 0.01 m²</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+        <div class="card">
+          <h3>4. Wind Energy</h3>
+          <p>P = V × I</p>
+          <p>As distance increases → V, I, and P decrease.</p>
+          <div class="ar-note">طاقة الرياح: كل ما المسافة تزيد القدرة بتقل</div>
+        </div>
+      </div>
+    </section>
 
-            <!-- Wind -->
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <h3 class="font-bold text-base sm:text-lg flex items-center gap-2"><i data-lucide="wind" class="w-5 h-5 text-violet-500"></i> 2. Wind Energy Power <span class="ar-hint text-xs text-violet-500">(طاقة الرياح)</span></h3>
-                    <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-400 text-xs font-bold">No Constants</span>
-                </div>
-                <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 math-line">
-                    <span class="text-violet-400 font-bold">P = V × I</span><span class="text-slate-400">(Watts, W)</span>
-                </div>
-                <p class="text-xs text-slate-600 dark:text-slate-400">Sample: Low distance V = 23 V, I = 1.0 A → P = 23 W. Medium: 13 V × 0.7 A = 9.1 W. High: 5 V × 0.15 A = 0.75 W.</p>
-            </div>
+    <!-- Calculator Tab -->
+    <section id="tab-calculator" class="tab-panel">
+      <div class="card">
+        <h3>Interactive Substitution Calculator</h3>
+        <div class="calc-row">
+          <label>
+            Experiment
+            <select id="calcMode">
+              <option value="an">Acid Number (AN)</option>
+              <option value="solar">Solar Efficiency % &amp; FF</option>
+              <option value="wind">Wind Power (P)</option>
+              <option value="dilution">Dilution Law (V_conc)</option>
+            </select>
+          </label>
+          <label id="lblA">Input A<input id="inA" type="number" step="any" value="1.2" /></label>
+          <label id="lblB">Input B<input id="inB" type="number" step="any" value="0.016" /></label>
+          <label id="lblC">Input C<input id="inC" type="number" step="any" value="56" /></label>
+          <label id="lblD">Input D<input id="inD" type="number" step="any" value="0.6" /></label>
+        </div>
+        <button type="button" class="gate-card" style="max-width:200px;padding:10px;border:0;background:var(--accent);color:#fff;border-radius:9px;cursor:pointer;" id="calcBtn">Calculate</button>
+        <div id="calcResult" class="result-box"></div>
+      </div>
+    </section>
 
-            <!-- Acid Number -->
-            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="font-bold text-base sm:text-lg flex items-center gap-2"><i data-lucide="flask-round" class="w-5 h-5 text-emerald-500"></i> 3. Acid Number (AN) <span class="ar-hint text-xs text-emerald-500">(الرقم الحمضي)</span></h3>
-                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold">0.016 M • 56 g·mol⁻¹ • 0.6 g</span>
-                </div>
-                <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 math-line">
-                    <span>AN =</span>
-                    <span class="frac"><span class="frac-num">V<sub>e.p</sub> × C
+    <!-- Summary Tab -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <h3>4 Core Lab Topics</h3>
+          <p>1. Solar Energy (PV &amp; Thermal)</p>
+          <p>2. Hydrogen Energy (Hoffmann electrolysis)</p>
+          <p>3. Biomass Energy (Biodiesel &amp; AN titration)</p>
+          <p>4. Wind Energy (VAWT &amp; HAWT)</p>
+        </div>
+        <div class="card">
+          <h3>3 Practical Revision Tasks</h3>
+          <p>• Measure V<sub>oc</sub>, I<sub>sc</sub>, and P = V<sub>oc</sub> × I<sub>sc</sub></p>
+          <p>• Measure V &amp; I at different wind distances</p>
+          <p>• Titrate 0.6 g oil + 26 mL isopropanol with 0.016 M KOH (Ph.Ph)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Oral Viva Tab -->
+    <section id="tab-viva" class="tab-panel">
+      <div id="vivaList"></div>
+    </section>
+
+    <!-- 6-MCQ Exam Tab -->
+    <section id="tab-quiz" class="tab-panel">
+      <div id="quizContainer"></div>
+      <button type="button" class="btn-ghost" id="resetQuizBtn">Reset 6-MCQ Exam</button>
+      <div id="quizScore" class="result-box" style="display:none;"></div>
+    </section>
+  </main>
+
+  <script>
+    // Optional Google Apps Script Web App URL for logging entries
+    const LOG_WEBHOOK_URL = "";
+
+    const CUSTOM_GREETINGS = {
+      "24102263": "درفيله"
+    };
+
+    const BIO321_STUDENTS = [
+      { id: "22101178", name: "Gamal Mohamed Esmail Abdel Rahman Rahman" },
+      { id: "23100586", name: "Haneen Saeed Ibrahim Mohammed Alfiqi" },
+      { id: "23100615", name: "Abdelrahman Ahmed Ragab Shalaan" },
+      { id: "23101753", name: "Salma Elsayed Mohanna Elsayed" },
+      { id: "23101759", name: "Shahd Ali Mohamed Ibrahim Ali" },
+      { id: "23102290", name: "Salma Hussein Aboelmaged Hussein Shamrokh" },
+      { id: "24100104", name: "Areej Mohammed Mansour Abdo Mohammed" },
+      { id: "24100114", name: "Eman Ashraf Ali Shrief" },
+      { id: "24100116", name: "Ayaallah Mohamed Hendawy Awad Mohamed" },
+      { id: "24100134", name: "Dina Assem Abbass Mohamed" },
+      { id: "24100141", name: "Rana Waleed Mohamed Mostafa Abdallal" },
+      { id: "24100146", name: "Rouh Elkamal Mohy Eldin Fathalla Mohamed Elkattan" },
+      { id: "24100148", name: "Rodina Atef Megahed Mohamed Elfaramawy" },
+      { id: "24100149", name: "Rodina Sadek Anas Ibrahim" },
+      { id: "24100158", name: "Sagda khaled khamis Abdelsayed Sayed Ahmed" },
+      { id: "24100165", name: "Shahd Khaled El Sayed Abd El Ghani Ali Mashaly" },
+      { id: "24100181", name: "Fatma Wael Abdelnaby Ahmed Ghareb" },
+      { id: "24100205", name: "Mariam Sabry Mohamed Hemdan" },
+      { id: "24100209", name: "Maryam Mohamed Ahmed Gaber Elsenduony" },
+      { id: "24100215", name: "Malak Adel Mahmoud Ibrahim Eltantawy" },
+      { id: "24100223", name: "Menna Allah Kamel Kamel Hassan Ali Rezk" },
+      { id: "24100225", name: "Merna Reda Zarief Danial Abdelmaseh" },
+      { id: "24100226", name: "Merna Medhat Fahmy Bassuny Elmokatf" },
+      { id: "24100227", name: "Mina Momtaz Zaki Zakaria" },
+      { id: "24100228", name: "Nada Abdelsamed Goma Ali Omara" },
+      { id: "24100229", name: "Nada Mohamed Ali Abd Elmeged Elmokatef" },
+      { id: "24100234", name: "Nour Ali Ibrahim Rezk" },
+      { id: "24100240", name: "Hager Ragab Masoud Mohamed Khalifa Abosamra" },
+      { id: "24100241", name: "Hagar Yasser Mohammed Salem Mostafa Selim" },
+      { id: "24100242", name: "Heidi Ayman Farouk Ghoneim Souka" },
+      { id: "24100243", name: "Heba Bahi El-Deen Mohamed Helal Salama" },
+      { id: "24100245", name: "Yara Ahmed Abdelmohsen Ali Mohamed" },
+      { id: "24101808", name: "Ahmed Elsayed Abdallah Eltaher Hassanain" },
+      { id: "24101838", name: "Habiba Mohamed Afifi Ahmed Afifi" },
+      { id: "24101860", name: "Samah Elsaid Mahmoud Saad" },
+      { id: "24101865", name: "Rahma Ahmed Mohamed Mohamed Elbasel" },
+      { id: "24102226", name: "Mariam Mohamed Mohamed Ramadan Aly Mahmoud" },
+      { id: "24102228", name: "Ahmed Mahmoud Ali Mahmoud Ahmed" },
+      { id: "24102229", name: "Yasmin Mohamed Hussin El Sayed Obaia" },
+      { id: "24102230", name: "Rewan Mohamed Foaad Abdelaty" },
+      { id: "24102241", name: "Menna Wael Abdelgaber Abdallah Elkeblawy" },
+      { id: "24102249", name: "Judy Ahmed Shehata Mohamed Abu Halawa" },
+      { id: "24102253", name: "Eman Mohamed Elsayed Mohamed Elsharkawy" },
+      { id: "24102263", name: "Rahma Youssry Abdelmaged Abdelsalaam" },
+      { id: "24102266", name: "Radwa Shaaban Ahmed Aladly" },
+      { id: "24102276", name: "Rozana Mohamed Mohamed Abdelmonem Hassan" },
+      { id: "24102281", name: "Kholoud Mohamed Ramadan Awad Ibrahim" },
+      { id: "24102336", name: "Eva Saad Ibrahim Loka Antonious" },
+      { id: "24102337", name: "Habiba Ragab Khatab Omar Mostafa" },
+      { id: "24102357", name: "Youssef Nader Mohamed Ahmed" },
+      { id: "24102378", name: "Esraa Mustafa Abo Alhagag Rashidy" },
+      { id: "24102386", name: "Esraa Hassan Abdel-Fattah Ali Mohammed" },
+      { id: "24102409", name: "Basmala Ramadan Mustafa Eldesoky" },
+      { id: "24102473", name: "Rahma Wael Hagag Hagag Hagag Eldomyati" },
+      { id: "24102484", name: "Rewan Mohamed Ali Mohamed Ahmed" },
+      { id: "24102515", name: "Sabah Hassan Saied Nasser Abu Elezz" },
+      { id: "24102543", name: "Fayrouz Osama Mohamed Elbassiouny" },
+      { id: "23101768", name: "Mohamed Abdullah Mohamed Mussa" },
+      { id: "23101944", name: "Shahenda Mohamed Ismail Abdelrahman" },
+      { id: "24100119", name: "Berihan Tamer Masoud Saad Al-Faqi" },
+      { id: "24100122", name: "Peter George Ayad Fahmy Abdelmaseh" },
+      { id: "24100126", name: "Jana Emad Esam Mohamed Gamaldein" },
+      { id: "24100127", name: "Jana Hossam Abdelrahman Elsayed Elrabeey" },
+      { id: "24100135", name: "Rahma Ibrahim Abdelaaty Ibrahim" },
+      { id: "24100136", name: "Rahma Waheed Abdellah Abdelhameid" },
+      { id: "24100140", name: "Rana Mostafa Ahmed Khamis" },
+      { id: "24100151", name: "Rwida Essam Sayed Ahmed Mohamed Elramy" },
+      { id: "24100153", name: "Reem Mohamed Ahmed Ahmed Badr Ghazaly" },
+      { id: "24100154", name: "Reham Ahmed Ali Mousa Salama" },
+      { id: "24100177", name: "Ammar Ahmed Farouk Ibrahim" },
+      { id: "24100178", name: "Amr Ragab Mahrous Abdrabou Amer" },
+      { id: "24100180", name: "Fattema Ashraf Abdelmawgoud Hussein Eleiwa" },
+      { id: "24100182", name: "Farah Mohammed Moustafa Ahmed Lotfy" },
+      { id: "24100189", name: "Kenzy Mohamed Abdallah Mohamed" },
+      { id: "24100191", name: "Lojain Ibrahim Abdelhamed Mohamed Ali" },
+      { id: "24100206", name: "Mariam Tarek ELsayed Ghazy Ibrahim" },
+      { id: "24100230", name: "Nesma Hamed Othman Awod" },
+      { id: "24100239", name: "Hager Hassan Abdelsalam Abdelsalam Ali" },
+      { id: "24102220", name: "Abdalrhman Mohammed Rashad Abdalmajeed" },
+      { id: "24102227", name: "Reham Ibrahim Ali Mohammed Elsayed" },
+      { id: "24102233", name: "Abdullah Elsayed Ali Elsayed" },
+      { id: "24102251", name: "Nojana Nagy Gaber Tnagho" },
+      { id: "22101982", name: "Essam Ahmed Aly Hassan" },
+      { id: "24102260", name: "Nourhan Abdelrahim Ahmed Abdelrahman" },
+      { id: "24102272", name: "Mennaallah Mohammed Abdelsalam Ahmed Elsayed" },
+      { id: "24102280", name: "Yousef Maher Shehata Abdallah Soliman" },
+      { id: "24102282", name: "Reem Abdullah Mahjoub Abdelmoula Abdelrazek" },
+      { id: "24102311", name: "Fatma Mosad Ali Sayed Ahmed" },
+      { id: "24102370", name: "Menna Allah Elasyed Abdallah Marzook" },
+      { id: "24102385", name: "Farha Mohamed Abdelnabi Gaballah" },
+      { id: "24102422", name: "Rahma Mohamed Farag Mohamed" },
+      { id: "24102452", name: "Malak Mohamed Atallah Abdullah" },
+      { id: "24102453", name: "Nouran Hassan Saad Hassan" },
+      { id: "24102475", name: "Hagar Fathy Mansor Ibrahim Amen" },
+      { id: "24102476", name: "Shahd Mohamed Ahmed Abd Elghaffar Ahmed" },
+      { id: "24102486", name: "Mohamed Mansour Elsayed Mohamed Hassanein" },
+      { id: "24102487", name: "Mariam Hussien Atia Ali Gadalla" },
+      { id: "24102493", name: "Malak Ramadan Mansour Hussein" },
+      { id: "24102495", name: "Hana Mohamed Saad Mohamed Emara" },
+      { id: "24102496", name: "Shahenda Yasser Mohamed Elsherif" },
+      { id: "24102497", name: "Dima Molham Mohamed Helmy Serry" },
+      { id: "24102500", name: "Laila Hany Abdelhamed Ali Ramadan" },
+      { id: "24102501", name: "Malak Mohamed Gaber Elsayed Amen" },
+      { id: "24102504", name: "Gailan Eslam Elsayed Ali Mohamed Mostafa" },
+      { id: "24102509", name: "Mohamed Hamdy Hassan Ayad Gazi" },
+      { id: "24102516", name: "Rewaa Ayman Muhammad Rashad Abd Elmoty" },
+      { id: "24102538", name: "Emy Ehab Fathy Nasef" },
+      { id: "24102544", name: "Aya Ashraf Abdelsattar Samida" },
+      { id: "24102682", name: "Aya Hossam Khalaf Abdelhakim" },
+      { id: "22100583", name: "Rowaida Yasser Abdelhameed Hamoud" },
+      { id: "22101875", name: "Ahd Alaa Mohame Abd Elazim" },
+      { id: "23101783", name: "Naira Mouhamed Ebrahim Sherif Hamoda" },
+      { id: "24100105", name: "Esraa Mustafa Ebrahem Mustafa" },
+      { id: "24100106", name: "Ashrakat Ahmed Qutb Ahmed Abdalla" },
+      { id: "24100107", name: "Asal Eid Aboelhadid Ibrahim Abdalla" },
+      { id: "24100109", name: "Alaa Youssef Ahmed Mohamed Ghazy" },
+      { id: "24100124", name: "Jana Ahmed Ali Mohamed Ali" },
+      { id: "24100129", name: "Habiba Mohamed Awaad Abdelhameed" },
+      { id: "24100133", name: "Dalia Adel Eweis Roby" },
+      { id: "24100152", name: "Ritaj Waleed Elroby Elsayed" },
+      { id: "24100159", name: "Sagda Haitham Mohamed Mahmoud" },
+      { id: "24100164", name: "Shahenaz Abdelghany Abdo Abdelghany Abdo Arafa" },
+      { id: "24100166", name: "Shahd Mohamed Kotp Abdulmajeed Shahin" },
+      { id: "24100183", name: "Farida Ahmed Zakaria Mohamed Ismail" },
+      { id: "24100188", name: "Kenzy Hatem Ahmed Mohamed Ibrahim" },
+      { id: "24100220", name: "Manar Mohammad Elsayed Mohammad Ismail" },
+      { id: "24100221", name: "Mennatullah Ahmed Abdelrazek Ahmed" },
+      { id: "24100222", name: "Menna Allah Hassan Mohamed Eid Hassan" },
+      { id: "24100235", name: "Nour Mohamed Sabry Radwan" },
+      { id: "24100425", name: "Raneem Youssef Zinhom Ali Abo Hessin" },
+      { id: "24101830", name: "Malk Ayman Mostafa Huissin" },
+      { id: "24101861", name: "Jana Mohammed Mahmoud Mohammed" },
+      { id: "24102222", name: "Mayar Aly Mahmoud Ebrahim" },
+      { id: "24102231", name: "Mariam Elsayed Ahmed Abdelaal Abo Ahmed" },
+      { id: "24102236", name: "Sagda Sameh Eisa Ali" },
+      { id: "24102238", name: "Sohaila Ahmed Mohamed Elsaid" },
+      { id: "24102239", name: "Esraa Eid Mohamed Mahmoud Ahmed Ali" },
+      { id: "24102243", name: "Malak Bassem Al Said Fahmy Al Gohary" },
+      { id: "24102246", name: "Rewan Ramadan Mohamed Hassan" },
+      { id: "24102252", name: "Farha Ragap Gouda Mahmoud" },
+      { id: "24102257", name: "Hoor Essam Mohamed Mohamed" },
+      { id: "24102258", name: "Jihad Hamdi Mahmoud Abdel Aal Abdel Majeed" },
+      { id: "24102264", name: "Hana Ahmed Abd Elazim Ibrahim Mohamed" },
+      { id: "24102268", name: "Aya hmed Shehata Abd Elfaseih Youssif Sedik" },
+      { id: "24102286", name: "Zeinab Zakaria Mohamed Ali Elsaka" },
+      { id: "24102355", name: "Haneen Hassan Barakat Abdrabbo" },
+      { id: "24102397", name: "Mariam Mohamed Mostafa Morsy Sayed" },
+      { id: "24102404", name: "Alaa Ibrahim Elsayed Mohamed Badawy" },
+      { id: "24102416", name: "Abdelrahman Hamada Ahmed Allam Radwan" },
+      { id: "24102429", name: "Mai Maged Fathy Abdallah Gaafar" },
+      { id: "24102444", name: "Mariam Wael Elhoseny Abdeldghany" },
+      { id: "24102513", name: "Warda Ahmed Habishy Abdelsayed Saeed" },
+      { id: "24102525", name: "Jana Mohamed Youssef Abozeid" },
+      { id: "24102536", name: "Jana Ayman Mohamed Abdelaziz Mohamed" },
+      { id: "24102545", name: "Sabreen Kamal Fayez Yassen Elaraby" },
+      { id: "24102596", name: "Khadiga Mohammed Hussain Embaby Mohammed" },
+      { id: "24102648", name: "Fatma Alzahraa Mahmoud Ahmed Ali Abdelreheem" },
+      { id: "23100612", name: "Shahd Mansour Khamiss Moawad" },
+      { id: "23102081", name: "Haneen Sharif Nagm Abualnadr Alrefay" },
+      { id: "23102286", name: "Akram Saeed Ibrahim Hafez" },
+      { id: "24100101", name: "Jumana Ahmed Abdelrahman Mohamed" },
+      { id: "24100108", name: "Alaa Khaled Mursi Alsayde Hammad" },
+      { id: "24100110", name: "Alzahraa Omar Mustafa Ali" },
+      { id: "24100113", name: "Eyad Mohamed Hussien Mohamed" },
+      { id: "24100118", name: "Braa Ehab Monir Mohmed Ali" },
+      { id: "24100121", name: "Peter Ehab Mansour Nashed" },
+      { id: "24100123", name: "Jana Ayman Abo Elyazed Abdelaziz" },
+      { id: "24100131", name: "Haneen Ahmed Elsayed Mahmoud Mohamadain" },
+      { id: "24100132", name: "Haneen Mohamed Abdelmonsef Ali" },
+      { id: "24100143", name: "Rwan Ehab Mohamed Ali" },
+      { id: "24100144", name: "Rawan Talaat Azmy Abdelmoneim" },
+      { id: "24100157", name: "Zeyad Mahmoud Ibrahim Mahmoud Khalil" },
+      { id: "24100160", name: "Solaf Abdelkhalik Abdelkhalik Mohamed Farag" },
+      { id: "24100170", name: "Aisha Mohammed Abdelnafea Ahmed Mostafa" },
+      { id: "24100187", name: "Karim Mohamed Mahmoud Hamdy Zaki Gabr" },
+      { id: "24100192", name: "Lamia Elsayed Ali Elsayed Ali" },
+      { id: "24100193", name: "Laila Mohamed Gasser Mourad Abdelaziz Mohamed" },
+      { id: "24100213", name: "Moataz Abdelhameed Hasaballa Fathy Qamh" },
+      { id: "24100214", name: "Malak Osama Soliman Elsayed Salem" },
+      { id: "24100216", name: "Malak Ali Abdelmonsef Ali Ali Shams" },
+      { id: "24100219", name: "Manar Anas Abdelhameid Mohamed Salem" },
+      { id: "24100231", name: "Nedal Abdelmaqsoud Mahmoud Farag Younous" },
+      { id: "24100247", name: "Yasmen Mohamed Elsaiid Abdelkader" },
+      { id: "24100249", name: "Youwanna Basem Anes Ateya" },
+      { id: "24101822", name: "Aeasha Tamer Abuelfetouh Helmy" },
+      { id: "24102218", name: "Marwan Ahmed Ousama Eid" },
+      { id: "24102221", name: "Basmala Hany Mohamed Elrawy" },
+      { id: "24102225", name: "Jomana Ayman Mohammed Darwesh" },
+      { id: "24102234", name: "Mira Botrous Seadky Botrous" },
+      { id: "24102240", name: "Walaa Ibrahim Zakaria Elsoht" },
+      { id: "24102245", name: "Hassan Mohamed Hassan Awad Elferaly" },
+      { id: "24102248", name: "Maram Ahmed Abdelmonahim Yakout" },
+      { id: "24102250", name: "Malak Nasser Ahmed Abozeid Othman" },
+      { id: "24102270", name: "Farah Kandel Said Ibrahim Mohamed" },
+      { id: "24102274", name: "Marteen Ehab Wadee Filobs" },
+      { id: "24102278", name: "Michael Bassem Afifi Labib Seif" },
+      { id: "24102285", name: "Mira Ayman Ishak Mahros Boles" },
+      { id: "24102287", name: "Mostafa Atia Ali Abdelhamed Elfors" },
+      { id: "24102313", name: "Mahmoud Eslam Mahmoud Kamel Aboshabana" },
+      { id: "24102400", name: "Mariam Milad Gerges Bader Saleb" },
+      { id: "24102410", name: "Dalia Yousri Mahmoud Mohamed" },
+      { id: "24102439", name: "Meret Mario Samir Shehata Rezk Allah" },
+      { id: "24102499", name: "Malak Ahmed Abdelnasser Elsayed Mostafa" },
+      { id: "24102502", name: "Jana Mohamed Ahmed Attia Abdellatif" },
+      { id: "24102503", name: "Nadine Saber Amer Badry Galal" },
+      { id: "24102512", name: "Yustina Romany Asaad Saad" },
+      { id: "24102514", name: "Retaj Moustafa Kotb Moustafa Elnaggar" },
+      { id: "24102529", name: "Nourhan Hesham Wageh Tawiq" },
+      { id: "24102537", name: "Malak Mohamed Abdelsalam Mohamed Mesbah" },
+      { id: "24102540", name: "Abdulrahman Abdelmohsin Eid Mahmoud Salim" },
+      { id: "24102676", name: "Mariam Mahmoud Abdelmoniem Abdelaziz Elgazzar" }
+    ];
+
+    function safeStorageGet(store, key) {
+      try { return store.getItem(key); } catch (_) { return null; }
+    }
+    function safeStorageSet(store, key, val) {
+      try { store.setItem(key, val); } catch (_) {}
+    }
+    function safeStorageRemove(store, key) {
+      try { store.removeItem(key); } catch (_) {}
+    }
+
+    function normalizeId(val) {
+      return String(val || "").replace(/\D/g, "").trim();
+    }
+
+    function getGreetingName(student) {
+      return CUSTOM_GREETINGS[student.id] || student.name;
+    }
+
+    function showGreetingToast(greetingName) {
+      const toast = document.getElementById("greetingToast");
+      toast.textContent = `Hello ${greetingName} 👋`;
+      toast.classList.add("show");
+      clearTimeout(showGreetingToast._t);
+      showGreetingToast._t = setTimeout(() => toast.classList.remove("show"), 3500);
+    }
+
+    function logVisitorEntry(student, greetingName) {
+      if (!LOG_WEBHOOK_URL) return;
+      const key = "che241_logged_" + student.id;
+      if (safeStorageGet(sessionStorage, key)) return;
+      fetch(LOG_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          id: student.id,
+          name: student.name,
+          greeting: greetingName,
+          userAgent: navigator.userAgent
+        })
+      }).then(() => safeStorageSet(sessionStorage, key, "1")).catch(() => {});
+    }
+
+    function unlockApp(student, showToast) {
+      const greetingName = getGreetingName(student);
+      document.getElementById("headerGreeting").textContent = `Hello ${greetingName} 👋`;
+      document.getElementById("idGate").classList.add("hidden");
+      document.getElementById("app").classList.add("active");
+      safeStorageSet(localStorage, "che241_student_id", student.id);
+      if (showToast) showGreetingToast(greetingName);
+      try { logVisitorEntry(student, greetingName); } catch (_) {}
+    }
+
+    document.getElementById("gateForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = document.getElementById("studentIdInput").value;
+      const clean = normalizeId(raw);
+      const student = BIO321_STUDENTS.find((s) => normalizeId(s.id) === clean);
+      const errEl = document.getElementById("gateError");
+      if (!student) {
+        errEl.textContent = "ID not found";
+        return;
+      }
+      errEl.textContent = "";
+      unlockApp(student, true);
+    });
+
+    document.getElementById("switchIdBtn").addEventListener("click", () => {
+      safeStorageRemove(localStorage, "che241_student_id");
+      document.getElementById("app").classList.remove("active");
+      document.getElementById("idGate").classList.remove("hidden");
+      document.getElementById("studentIdInput").value = "";
+      document.getElementById("studentIdInput").focus();
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Calculator
+    const calcMode = document.getElementById("calcMode");
+    const lbls = [document.getElementById("lblA"), document.getElementById("lblB"), document.getElementById("lblC"), document.getElementById("lblD")];
+    const inputs = [document.getElementById("inA"), document.getElementById("inB"), document.getElementById("inC"), document.getElementById("inD")];
+
+    function syncCalcLabels() {
+      const m = calcMode.value;
+      if (m === "an") {
+        lbls[0].firstChild.textContent = "V_e.p (mL)"; inputs[0].value = 1.2;
+        lbls[1].firstChild.textContent = "C_KOH (M)"; inputs[1].value = 0.016;
+        lbls[2].firstChild.textContent = "M.wt_KOH"; inputs[2].value = 56;
+        lbls[3].firstChild.textContent = "Oil mass (g)"; inputs[3].value = 0.6;
+      } else if (m === "solar") {
+        lbls[0].firstChild.textContent = "P_m (W)"; inputs[0].value = 4.5;
+        lbls[1].firstChild.textContent = "Area A (m²)"; inputs[1].value = 0.03;
+        lbls[2].firstChild.textContent = "Incident (W/m²)"; inputs[2].value = 825.55;
+        lbls[3].firstChild.textContent = "V_oc×I_sc (opt)"; inputs[3].value = 5.2;
+      } else if (m === "wind") {
+        lbls[0].firstChild.textContent = "Voltage V"; inputs[0].value = 13;
+        lbls[1].firstChild.textContent = "Current I"; inputs[1].value = 0.7;
+        lbls[2].firstChild.textContent = "Unused"; inputs[2].value = 0;
+        lbls[3].firstChild.textContent = "Unused"; inputs[3].value = 0;
+      } else {
+        lbls[0].firstChild.textContent = "M_dil"; inputs[0].value = 0.2;
+        lbls[1].firstChild.textContent = "V_dil (mL)"; inputs[1].value = 100;
+        lbls[2].firstChild.textContent = "M_conc"; inputs[2].value = 1;
+        lbls[3].firstChild.textContent = "Unused"; inputs[3].value = 0;
+      }
+    }
+    calcMode.addEventListener("change", syncCalcLabels);
+    syncCalcLabels();
+
+    document.getElementById("calcBtn").addEventListener("click", () => {
+      const [a, b, c, d] = inputs.map((i) => Number(i.value));
+      const m = calcMode.value;
+      const out = document.getElementById("calcResult");
+      if (m === "an") {
+        const an = (a * b * c) / (d || 1);
+        out.innerHTML = `AN = <span class="frac"><span class="num">${a} × ${b} × ${c}</span><span class="den">${d}</span></span> = <strong>${an.toFixed(4)} mg/g</strong>`;
+      } else if (m === "solar") {
+        const eff = ((a / (b || 1)) / (c || 1)) * 100;
+        const ff = d ? (a / d) : 0;
+        out.innerHTML = `η = <strong>${eff.toFixed(2)}%</strong>` + (d ? ` &nbsp;|&nbsp; FF = <strong>${ff.toFixed(3)}</strong>` : "");
+      } else if (m === "wind") {
+        out.innerHTML = `P = ${a} × ${b} = <strong>${(a * b).toFixed(3)} W</strong>`;
+      } else {
+        const vConc = (a * b) / (c || 1);
+        out.innerHTML = `V<sub>conc</sub> = <span class="frac"><span class="num">${a} × ${b}</span><span class="den">${c}</span></span> = <strong>${vConc.toFixed(2)} mL</strong>`;
+      }
+    });
+
+    // Viva
+    const vivaItems = [
+      ["Best Acid Number for biodiesel?", "0.5 mg/g; pretreatment is required if AN > 5 mg/g."],
+      ["Why is H₂ volume twice O₂ in Hoffmann apparatus?", "Water formula is H₂O, so 2 moles of H₂ form per 1 mole of O₂."],
+      ["Effect of increasing distance in wind energy?", "Voltage, current, and power all decrease."]
+    ];
+    const vivaList = document.getElementById("vivaList");
+    vivaItems.forEach(([q, a]) => {
+      const div = document.createElement("div");
+      div.className = "viva-item";
+      div.innerHTML = `<strong>${q}</strong><div class="viva-ans">${a}</div>`;
+      div.addEventListener("click", () => div.classList.toggle("open"));
+      vivaList.appendChild(div);
+    });
+
+    // 6-MCQ Exam
+    const mcqs = [
+      { q: "1. Best Acid Number for biodiesel is:", opts: ["0.5 mg/g", "50 mg/g", "174 mg/g"], ans: 0 },
+      { q: "2. Practical solar incident power constant in the sheet is:", opts: ["825.55 W/m²", "12 W/m²", "5 W/m²"], ans: 0 },
+      { q: "3. Molar mass of KOH is:", opts: ["56 g/mol", "174 g/mol", "18 g/mol"], ans: 0 },
+      { q: "4. Indicator used in AN titration:", opts: ["Phenolphthalein (Ph.Ph)", "Methyl orange", "Litmus"], ans: 0 },
+      { q: "5. In Hoffmann apparatus, gas at cathode is:", opts: ["Hydrogen (H₂)", "Oxygen (O₂)", "Nitrogen"], ans: 0 },
+      { q: "6. As distance from wind source increases, power:", opts: ["Decreases", "Increases", "Stays infinite"], ans: 0 }
+    ];
+    const quizContainer = document.getElementById("quizContainer");
+    const chosen = new Array(mcqs.length).fill(null);
+
+    function renderQuiz() {
+      quizContainer.innerHTML = "";
+      document.getElementById("quizScore").style.display = "none";
+      mcqs.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "mcq-card";
+        card.innerHTML = `<div><strong>${item.q}</strong></div>`;
+        item.opts.forEach((opt, oIdx) => {
+          const lbl = document.createElement("label");
+          lbl.className = "mcq-opt";
+          lbl.textContent = opt;
+          lbl.addEventListener("click", () => {
+            chosen[idx] = oIdx;
+            card.querySelectorAll(".mcq-opt").forEach((el, i) => {
+              el.classList.remove("correct", "wrong");
+              if (i === item.ans) el.classList.add("correct");
+              else if (i === oIdx) el.classList.add("wrong");
+            });
+            if (chosen.every((v) => v !== null)) {
+              const score = chosen.filter((v, i) => v === mcqs[i].ans).length;
+              const sb = document.getElementById("quizScore");
+              sb.style.display = "block";
+              sb.innerHTML = `Score: <strong>${score} / ${mcqs.length}</strong>`;
+            }
+          });
+          card.appendChild(lbl);
+        });
+        quizContainer.appendChild(card);
+      });
+    }
+    renderQuiz();
+    document.getElementById("resetQuizBtn").addEventListener("click", () => {
+      chosen.fill(null);
+      renderQuiz();
+    });
+
+    // Auto-unlock if already saved
+    const savedId = normalizeId(safeStorageGet(localStorage, "che241_student_id"));
+    if (savedId) {
+      const found = BIO321_STUDENTS.find((s) => normalizeId(s.id) === savedId);
+      if (found) unlockApp(found, false);
+    }
+  </script>
+</body>
+</html>
