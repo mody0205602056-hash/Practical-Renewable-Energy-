@@ -1,0 +1,292 @@
+```html
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHE241 Lab Revision — Renewable Energy & Sustainability (AIU)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Cairo', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+        .ar-hint {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+            unicode-bidi: isolate;
+        }
+        /* Stacked CSS/HTML fractions (never using '/') */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.25rem;
+            line-height: 1.1;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88em;
+        }
+        .frac-num {
+            padding: 0 0.35rem 0.14rem 0.35rem;
+            border-bottom: 1.5px solid currentColor;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .frac-den {
+            padding: 0.14rem 0.35rem 0 0.35rem;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .math-line {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.28rem;
+            font-family: 'JetBrains Mono', monospace;
+            direction: ltr;
+        }
+        .glass-header {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Calm hanging owner tag under the green square */
+        @keyframes ownerTagDrop {
+            0% { opacity: 0; transform: translate3d(0, -12px, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        .owner-drop-tag {
+            animation: ownerTagDrop 0.6s cubic-bezier(0.25, 1, 0.5, 1) 0.1s both;
+            will-change: transform, opacity;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .owner-drop-tag { animation: none; opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Minimal External ID Gate Overlay -->
+    <div id="id-gate" class="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+            <form id="id-gate-form" class="space-y-3">
+                <input id="gate-id-input" type="text" inputmode="numeric" required placeholder="Enter ID" aria-label="Enter ID"
+                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-3 font-mono text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                <div id="gate-error" class="hidden text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition-colors">
+                    Enter
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Greeting Banner / Toast -->
+    <div id="top-greeting-toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[110] px-5 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-xl border border-emerald-400/40 flex items-center gap-2 transition-all duration-300 opacity-0 -translate-y-2 pointer-events-none">
+        <span id="top-greeting-text">Hello, Student 👋</span>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 border-b border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 glass-header">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="relative flex items-center gap-3 min-w-0">
+                <!-- Small green square anchor -->
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                </div>
+                <!-- Calm hanging ribbon smoothly attached underneath -->
+                <div class="owner-drop-tag absolute top-full left-0 mt-0.5 z-50 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-b-xl border-x border-b border-emerald-500/30 bg-white/95 dark:bg-slate-900/95 text-slate-700 dark:text-slate-200 shadow-sm backdrop-blur-md whitespace-nowrap">
+                    <span class="text-[9px] uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">Owner</span>
+                    <span class="text-[11px] font-semibold">Ahmed El Sayed</span>
+                </div>
+                <div class="truncate">
+                    <h1 class="font-bold text-sm sm:text-base leading-tight bg-gradient-to-r from-emerald-500 to-cyan-400 bg-clip-text text-transparent truncate">
+                        CHE241 Lab Revision
+                    </h1>
+                    <p id="greeting-banner" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold truncate">
+                        Hello, Guest
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="switch-id-btn" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-cyan-500"></i>
+                    <span class="hidden sm:inline">Switch ID</span>
+                </button>
+                <button type="button" id="bilingual-toggle" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors flex items-center gap-1.5">
+                    <i data-lucide="languages" class="w-4 h-4 text-emerald-500"></i>
+                    <span id="bilingual-label">AR Hints: ON</span>
+                </button>
+                <button type="button" id="theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle theme">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-600"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="border-b border-slate-200 dark:border-slate-800/60 bg-gradient-to-b from-emerald-500/5 via-transparent to-transparent">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Practical, Viva &amp; 6-MCQ Exam Prep <span class="ar-hint">(عملي + شفوي + 6 اختيارات)</span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
+                CHE241 Lab <span class="text-emerald-500">Formulas, Substitution &amp; Viva</span>
+            </h2>
+            <p class="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-xs sm:text-sm">
+                Renewable Energy &amp; Sustainability Lab — stacked fractions everywhere, constants vs. variables separated, live calculators, oral viva cards, and a 6-question exam.
+            </p>
+        </div>
+    </section>
+
+    <!-- Tab Navigation -->
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 w-full mt-5" aria-label="Revision sections">
+        <div class="flex overflow-x-auto gap-2 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 no-scrollbar" role="tablist">
+            <button type="button" data-tab="formulas" class="tab-btn flex-1 min-w-[165px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-emerald-500 text-white shadow-md shadow-emerald-500/20">
+                <i data-lucide="sigma" class="w-4 h-4"></i>
+                <span>Formulas &amp; Substitution</span>
+            </button>
+            <button type="button" data-tab="calculator" class="tab-btn flex-1 min-w-[155px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60">
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+                <span>Live Calculators</span>
+            </button>
+            <button type="button" data-tab="summary" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>Summary</span>
+            </button>
+            <button type="button" data-tab="oral" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60">
+                <i data-lucide="mic" class="w-4 h-4"></i>
+                <span>Oral Viva Cards</span>
+            </button>
+            <button type="button" data-tab="quiz" class="tab-btn flex-1 min-w-[150px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/60">
+                <i data-lucide="trophy" class="w-4 h-4"></i>
+                <span>Mock Exam (6Q)</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 w-full py-6 flex-grow space-y-6">
+
+        <!-- 1. FORMULAS & SUBSTITUTION -->
+        <section id="panel-formulas" class="tab-panel fade-in space-y-6">
+            <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-emerald-500 shrink-0"></i>
+                    <div>
+                        <strong>Exam Substitution Rule:</strong> Plug in <strong>Variables</strong> given by your instructor, keep <strong>Constants</strong> fixed unless overridden.
+                        <span class="ar-hint text-emerald-700 dark:text-emerald-300 ms-1">(فرّق بين الثابت والمتغير قبل التعويض)</span>
+                    </div>
+                </div>
+                <button type="button" data-jump-tab="calculator" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-colors">
+                    Open Calculators →
+                </button>
+            </div>
+
+            <!-- Solar -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                <div class="p-5 border-b border-slate-100 dark:border-slate-800 bg-amber-500/5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center"><i data-lucide="sun" class="w-5 h-5"></i></div>
+                        <div>
+                            <h3 class="font-bold text-base sm:text-lg">1. Solar Energy (PV Cell) <span class="ar-hint text-xs text-amber-500">(الطاقة الشمسية)</span></h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Max Power (P<sub>m</sub>), Area (A), Fill Factor (FF), and Efficiency (%)</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-mono font-bold">Sun: 825.55 | Lamp: 44.08 W·m⁻²</span>
+                </div>
+                <div class="p-5 space-y-4 text-xs sm:text-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 space-y-2.5">
+                            <div class="text-amber-400 font-bold text-xs uppercase">Power &amp; Area</div>
+                            <div class="math-line"><span>P<sub>m</sub> = V<sub>m</sub> × I<sub>m</sub></span><span class="text-slate-400">(Sun)</span></div>
+                            <div class="math-line">
+                                <span>P<sub>m</sub> =</span>
+                                <span class="frac"><span class="frac-num">V<sub>m</sub></span><span class="frac-den">1000</span></span>
+                                <span>×</span>
+                                <span class="frac"><span class="frac-num">I<sub>m</sub></span><span class="frac-den">1000</span></span>
+                                <span class="text-slate-400">(H₂ Lamp)</span>
+                            </div>
+                            <div class="math-line"><span>A =</span><span class="frac"><span class="frac-num">W × L</span><span class="frac-den">10000</span></span><span class="text-slate-400">(m²)</span></div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 space-y-2.5">
+                            <div class="text-cyan-400 font-bold text-xs uppercase">Fill Factor &amp; Efficiency</div>
+                            <div class="math-line"><span>FF =</span><span class="frac"><span class="frac-num">I<sub>m</sub> × V<sub>m</sub></span><span class="frac-den">V<sub>oc</sub> × I<sub>sc</sub></span></span></div>
+                            <div class="math-line">
+                                <span>Eff (%) =</span>
+                                <span class="frac"><span class="frac-num"><span class="frac"><span class="frac-num">P<sub>m</sub></span><span class="frac-den">A</span></span></span><span class="frac-den">P<sub>incident</sub></span></span>
+                                <span>× 100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                                    <th class="py-2 pr-3">Symbol</th>
+                                    <th class="py-2 px-3">Role</th>
+                                    <th class="py-2 px-3">Value / Constant</th>
+                                    <th class="py-2 pl-3">Sample Substitution</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
+                                <tr><td class="py-2 pr-3 font-mono font-bold">P<sub>incident</sub></td><td class="py-2 px-3">Constant</td><td class="py-2 px-3 font-mono">825.55 (Sun) / 44.08 (Lamp)</td><td class="py-2 pl-3 font-mono">Eff = <span class="frac"><span class="frac-num">4.59 ÷ 0.01</span><span class="frac-den">825.55</span></span> × 100</td></tr>
+                                <tr><td class="py-2 pr-3 font-mono font-bold">V<sub>m</sub>, I<sub>m</sub></td><td class="py-2 px-3">Variable</td><td class="py-2 px-3">From I-V curve</td><td class="py-2 pl-3 font-mono">8.5 V × 0.54 A = 4.59 W</td></tr>
+                                <tr><td class="py-2 pr-3 font-mono font-bold">W, L</td><td class="py-2 px-3">Variable</td><td class="py-2 px-3">Cell dimensions (cm)</td><td class="py-2 pl-3 font-mono">A = <span class="frac"><span class="frac-num">10 × 10</span><span class="frac-den">10000</span></span> = 0.01 m²</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wind -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-base sm:text-lg flex items-center gap-2"><i data-lucide="wind" class="w-5 h-5 text-violet-500"></i> 2. Wind Energy Power <span class="ar-hint text-xs text-violet-500">(طاقة الرياح)</span></h3>
+                    <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-400 text-xs font-bold">No Constants</span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 math-line">
+                    <span class="text-violet-400 font-bold">P = V × I</span><span class="text-slate-400">(Watts, W)</span>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-slate-400">Sample: Low distance V = 23 V, I = 1.0 A → P = 23 W. Medium: 13 V × 0.7 A = 9.1 W. High: 5 V × 0.15 A = 0.75 W.</p>
+            </div>
+
+            <!-- Acid Number -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-bold text-base sm:text-lg flex items-center gap-2"><i data-lucide="flask-round" class="w-5 h-5 text-emerald-500"></i> 3. Acid Number (AN) <span class="ar-hint text-xs text-emerald-500">(الرقم الحمضي)</span></h3>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold">0.016 M • 56 g·mol⁻¹ • 0.6 g</span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 math-line">
+                    <span>AN =</span>
+                    <span class="frac"><span class="frac-num">V<sub>e.p</sub> × C
